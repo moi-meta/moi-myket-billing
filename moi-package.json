@@ -1,0 +1,81 @@
+{
+  "name": "moi-myket-billing",
+  "version": "0.1.0",
+  "native": {
+    "abi": 2,
+    "sdk": {
+      "min": "0.60.1",
+      "before": "1.0.0"
+    },
+    "targets": {
+      "android-arm64-v8a": {
+        "sources": [
+          "android/java/org/moi/myketbilling/MyketBilling.java"
+        ]
+      },
+      "android-x86_64": {
+        "sources": [
+          "android/java/org/moi/myketbilling/MyketBilling.java"
+        ]
+      }
+    },
+    "android": {
+      "views": {
+        "moi-myket-billing": "org.moi.myketbilling.MyketBilling"
+      },
+      "maven": [
+        "ir.myket:billing:2.2"
+      ],
+      "constraints": [
+        "androidx.activity:activity:1.8.0",
+        "androidx.annotation:annotation-experimental:1.4.1",
+        "androidx.annotation:annotation:1.9.1",
+        "androidx.appcompat:appcompat:1.6.1",
+        "androidx.arch.core:core-common:2.2.0",
+        "androidx.arch.core:core-runtime:2.2.0",
+        "androidx.collection:collection:1.1.0",
+        "androidx.concurrent:concurrent-futures:1.1.0",
+        "androidx.constraintlayout:constraintlayout:2.1.4",
+        "androidx.core:core-ktx:1.13.1",
+        "androidx.core:core:1.13.1",
+        "androidx.customview:customview:1.1.0",
+        "androidx.drawerlayout:drawerlayout:1.1.1",
+        "androidx.fragment:fragment:1.3.6",
+        "androidx.lifecycle:lifecycle-common:2.6.2",
+        "androidx.lifecycle:lifecycle-livedata-core:2.6.2",
+        "androidx.lifecycle:lifecycle-livedata:2.6.2",
+        "androidx.lifecycle:lifecycle-process:2.6.2",
+        "androidx.lifecycle:lifecycle-runtime:2.6.2",
+        "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2",
+        "androidx.lifecycle:lifecycle-viewmodel:2.6.2",
+        "androidx.recyclerview:recyclerview:1.3.0",
+        "androidx.savedstate:savedstate:1.2.1",
+        "androidx.startup:startup-runtime:1.2.0",
+        "androidx.tracing:tracing:1.2.0",
+        "com.google.android.gms:play-services-ads-identifier:18.1.0",
+        "com.google.android.gms:play-services-basement:18.5.0",
+        "com.google.code.gson:gson:2.11.0",
+        "com.google.errorprone:error_prone_annotations:2.27.0",
+        "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+        "com.squareup.okhttp3:logging-interceptor:5.3.0",
+        "com.squareup.okhttp3:okhttp:5.3.0",
+        "com.squareup.okio:okio:3.16.2",
+        "org.jetbrains.kotlin:kotlin-stdlib-common:2.2.21",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22",
+        "org.jetbrains.kotlin:kotlin-stdlib:2.2.21",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3",
+        "org.jetbrains:annotations:23.0.0"
+      ],
+      "repositories": {
+        "ir.myket": "https://maven.myket.ir"
+      },
+      "placeholders": {
+        "marketApplicationId": "ir.mservices.market",
+        "marketBindAddress": "ir.mservices.market.InAppBillingService.BIND",
+        "marketPermission": "ir.mservices.market.BILLING"
+      }
+    }
+  }
+}

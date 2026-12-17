@@ -1,0 +1,23 @@
+{
+  "name": "Sample",
+  "id": "org.example.myketbilling",
+  "version": "0.1.0",
+  "versionCode": 1,
+  "androidRepositories": {
+    "ir.myket": "https://maven.myket.ir"
+  },
+  "flavors": {
+    "myket": {
+      "targets": [
+        "arm64-v8a",
+        "x86_64"
+      ],
+      "values": {
+        "product": "example_product"
+      },
+      "publicEnv": {
+        "publicKey": "MOI_PUBLIC_MYKET_PUBLIC_KEY"
+      }
+    }
+  }
+}
