@@ -1,12 +1,49 @@
-(import (chezscheme) (moi test) (prefix (moi json) json:) (prefix (moi-myket-billing) provider/))
+(import (chezscheme)
+        (moi test)
+        (prefix (moi json) json:)
+        (prefix (moi layout) layout:)
+        (prefix (moi view tree) tree:)
+        (prefix (moi-myket-billing) provider/))
 
-(test "moi-myket-billing provider commands"
-  (expect (provider/session 'store "sku" "key" #f))
-  (expect (provider/session 'store "sku" "key" (provider/refresh 1)))
-  (expect (provider/session 'store "sku" "key" (provider/purchase 2)))
-  (expect-raises condition? (provider/session 'store "" "key" #f))
-  (expect-raises condition? (provider/session 'store "sku" "key" 'buy))
-  (expect-raises condition? (provider/purchase 0)))
+(test "Billing belongs to the existing owner and never creates a view"
+  (define tree (tree:make-tree))
+  (define owner (tree:button 'page "Restore" '(restore)))
+  (define area (layout:bounds 0 0 320 480))
+  (define (render element)
+    (tree:reconcile! tree element area)
+    (expect (length (tree:nodes tree)) => 1)
+    (expect (length (tree:semantics tree)) => 1)
+    (car (tree:nodes tree)))
+  (define original (tree:node-id (render owner)))
+  (define (check request action serial)
+    (let* ([node (render (provider/session 'store "sku" "key" request owner))]
+           [services (tree:node-services node)]
+           [settings (json:parse (caddar services))])
+      (expect (tree:node-id node) => original)
+      (expect (tree:node-role node) => 'button)
+      (expect (tree:node-bounds node) => area)
+      (expect (length services) => 1)
+      (expect (caar services) => 'store)
+      (expect (cadar services) => "moi-myket-billing")
+      (expect (json:ref settings "product") => "sku")
+      (expect (json:ref settings "publicKey") => "key")
+      (expect (json:ref settings "action") => action)
+      (expect (json:ref settings "serial") => serial)
+      (expect (json:ref settings "token") => "")))
+  (check #f "" 0)
+  (check (provider/refresh 1) "refresh" 1)
+  (check (provider/purchase 2) "buy" 2)
+  (expect (tree:node-services (render owner)) => '()))
+
+(test "Reject invalid configuration and unsafe request numbers"
+  (define owner (tree:spacer 'page))
+  (expect-raises condition? (provider/session 'store "" "key" #f owner))
+  (expect-raises condition? (provider/session 'store "sku" "" #f owner))
+  (expect-raises condition? (provider/session 'store "sku" "key" 'buy owner))
+  (for-each (lambda (bad)
+              (expect-raises condition? (provider/purchase bad))
+              (expect-raises condition? (provider/refresh bad)))
+            '(0 -1 0.5 1.0 9007199254740992 "1")))
 
 (test "moi-myket-billing direct SDKs and reviewed classpaths"
   ;; The app resolves the transitive graph. Check the manifest and any
