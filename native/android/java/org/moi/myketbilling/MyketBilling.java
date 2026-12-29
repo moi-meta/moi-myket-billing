@@ -58,7 +58,12 @@ public final class MyketBilling implements MoiService {
             switch (action) {
                 case "refresh": sync(); break;
                 case "buy":
-                    if (available) execute(this::buy);
+                    String reference = data.has("payload") ? data.getString("payload") : "";
+                    if (!reference.isEmpty() && !reference.matches("[A-Za-z0-9_-]{16,128}")) {
+                        emit("error", "invalid-payload");
+                        break;
+                    }
+                    if (available) execute(() -> buy(reference));
                     else emit("error", "not-available");
                     break;
                 default: emit("error", "invalid-command");
@@ -152,9 +157,9 @@ public final class MyketBilling implements MoiService {
             }));
     }
 
-    private void buy() {
+    private void buy(String reference) {
         available = false;
-        String nonce = UUID.randomUUID().toString();
+        String nonce = reference.isEmpty() ? UUID.randomUUID().toString() : reference;
         helper.launchPurchaseFlow(activity, sku, (result, item) -> channel.onUi(() -> {
             if (result.isSuccess() && valid(item) && nonce.equals(item.getDeveloperPayload())) {
                 purchased(item.getToken(), true);
