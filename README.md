@@ -4,15 +4,15 @@
 
 Use `(myket-billing/purchase-for serial payload)` with a fresh, unpredictable order reference issued by your backend after a user selects the displayed offer. Use 16–128 ASCII letters, digits, hyphens or underscores. Keep personal information and secrets out of the reference. The adapter checks the returned payload for new checkouts. The ordinary `purchase` command still creates its own random identifier.
 
-The `owned` event carries the store token on checkout and restore. Verify it on your server and match the returned `developerPayload` to the stored order, account, app and product before granting access. Treat unexplained receipts as pending review. Use a unique receipt ledger to make retries safe. The instructions below describe the previous stable release.
+The `owned` event carries the store token on checkout and restore. Verify it on your server and match the returned `developerPayload` to the stored order, account, app and product before granting access. Treat unexplained receipts as pending review. Use a unique receipt ledger to make retries safe. Existing calls to `purchase` and `refresh` need no changes when upgrading from 0.5.0.
 
-**0.5.0** for moi 2.3.0 · [API reference](#public-api) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-myket-billing@0.5.0) · [For moi 2.0–2.2](https://github.com/moi-meta/moi-myket-billing/tree/v0.4.0) · [For moi 1.1](https://github.com/moi-meta/moi-myket-billing/tree/v0.3.0)
+**0.6.0** for moi 2.3.0 · [API reference](#public-api) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-myket-billing@0.6.0) · [For moi 2.0–2.2](https://github.com/moi-meta/moi-myket-billing/tree/v0.4.0) · [For moi 1.1](https://github.com/moi-meta/moi-myket-billing/tree/v0.3.0)
 
 One-time Myket purchases and inventory restoration for moi Android apps.
 
 The [sample app](example/main.moi) on `main` uses [moi 2.3.0 syntax](https://github.com/moi-meta/moi/blob/v2.3.0/docs/language.md). For older SDKs, use the matching package tag.
 
-[Install 0.5.0](https://github.com/moi-meta/moi-myket-billing/releases/tag/v0.5.0) with moi 2.3.0. Targets Android arm64-v8a and x86_64. This is an independent community adapter using moi’s [native service host](https://github.com/moi-meta/moi/blob/v2.3.0/docs/native-views.md).
+[Install 0.6.0](https://github.com/moi-meta/moi-myket-billing/releases/tag/v0.6.0) with moi 2.3.0. Targets Android arm64-v8a and x86_64. This is an independent community adapter using moi’s [native service host](https://github.com/moi-meta/moi/blob/v2.3.0/docs/native-views.md).
 
 The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .` in your project to load it in VS Code and Zed.
 
@@ -21,7 +21,7 @@ The [editor metadata](moi-editor.json) ships with this version. Run `moi deps .`
 Copy [example](example/) into a writable directory and run the commands below there. Replace the sample application ID and product with your registered test app and non-consumable SKU. Set `MOI_PUBLIC_MYKET_PUBLIC_KEY` to the store’s base64 RSA public key without PEM headers. Use a licensed tester and a store-approved build to exercise checkout. The sample displays status only. It never grants access or acknowledges payments. Public settings are visible in the APK. Never put signing keys, service credentials or server secrets in the manifest.
 
 ```sh
-moi add moi-myket-billing@0.5.0 --flavor myket
+moi add moi-myket-billing@0.6.0 --flavor myket --registry https://moi-meta.github.io/moi-registry/registry-sdk2.json
 moi build . --flavor myket --target arm64-v8a --release --write-lock
 # Review the resolved dependencies and SHA-256 values before packaging.
 moi build . --flavor myket --target arm64-v8a --release --offline
@@ -68,7 +68,7 @@ For the host checks, use [moi 2.3.0](https://github.com/moi-meta/moi/blob/v2.3.0
 
 ## Public API
 
-See the [registry reference](https://moi-meta.github.io/moi-registry/?package=moi-myket-billing@0.5.0) for parameters, return values and examples. For local help use `moi api list moi-myket-billing`.
+See the [registry reference](https://moi-meta.github.io/moi-registry/?package=moi-myket-billing@0.6.0) for parameters, return values and examples. For local help use `moi api list moi-myket-billing`.
 
 ### `moi-myket-billing`
 
@@ -76,6 +76,7 @@ See the [registry reference](https://moi-meta.github.io/moi-registry/?package=mo
 
 | Call | Purpose |
 | --- | --- |
+| `(myket-billing/purchase-for serial payload)` | Request checkout with the server-issued order reference after showing the offer. Use a new serial and reference for every attempt. |
 | `(myket-billing/purchase serial)` | Request checkout in response to a user action after showing the available price. Advance the request serial. |
 | `(myket-billing/refresh serial)` | Query ownership and localized price. Increase the positive serial across all requests to this session. |
 | `(myket-billing/session key product public-key action owner)` | Attach billing for one non-consumable product to a stable owner. Change the key when switching products or public keys. |
